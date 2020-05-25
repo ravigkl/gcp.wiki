@@ -1,3 +1,15 @@
+# Anthos Requirements for setup and installation
+- A Google Cloud project. You might have access to a project if your company already uses Google Cloud. A project is required to use Google Cloud APIs and enable billing.
+
+- An Anthos subscription. Alternatively, a pay as you go billing option is available for Anthos on Google Cloud only. You can find out more about our pricing options in our Pricing guide.
+
+- The Anthos API must be enabled for your project. Enabling this API entitles you to use other Anthos features with the project.
+
+- The GKE clusters that you use with Anthos must be registered to an environ using Connect, even if you're just using Anthos on Google Cloud. Your project's environ provides a unified way to view and manage your clusters and their workloads as part of Anthos, including clusters outside Google Cloud. Anthos charges apply only to your registered clusters.
+
+- The GKE on Google Cloud clusters that you want to use with Anthos must use release channels. Anthos does not support static versions.
+
+
 #Sample Deployment Exercise on Google Cloud
 [Sample Deployment Application](https://console.cloud.google.com/marketplace/details/click-to-deploy-images/anthos-sample-deployment?_ga=2.147156528.682592231.1590371582-563297165.1589681619)
 
