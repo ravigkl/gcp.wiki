@@ -226,7 +226,7 @@ curl http://localhost:4000
 (Command Output)
 
 Hello World
-Debug
+## Debug
 Now that we're familiar with building and running containers, let's go over some debugging practices.
 
 You can look at the logs of a container using docker logs [container_id]. If you want to follow the log's output as the container is running, use the -f option.
@@ -259,7 +259,7 @@ exit
 
 You can examine a container's metadata in Docker by using Docker inspect:
 
-docker inspect [container_id]
+`docker inspect [container_id]`
 
 (Command Output)
 
@@ -275,7 +275,7 @@ docker inspect [container_id]
 
 Use --format to inspect specific fields from the returned JSON. For example:
 
-docker inspect --format='{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' [container_id]
+`docker inspect --format='{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' [container_id]`
 
 (Example Output)
 
@@ -285,7 +285,7 @@ Be sure to check out the following resources for more information on debugging:
 
 Docker inspect reference
 Docker exec reference
-Publish
+## Publish
 Now you're going to push your image to the Google Container Registry (gcr). After that you'll remove all containers and images to simulate a fresh environment, and then pull and run your containers. This will demonstrate the portability of Docker containers.
 
 To push images to your private registry hosted by gcr, you need to tag the images with a registry name. The format is [hostname]/[project-id]/[image]:[tag].
@@ -298,7 +298,7 @@ For gcr:
 [tag]= any string tag of your choice. If unspecified, it defaults to "latest".
 You can find your project ID by running:
 
-gcloud config list project
+**`gcloud config list project`**
 
 (Command Output)
 
@@ -308,9 +308,9 @@ project = [project-id]
 Your active configuration is: [default]
 Tag node-app:0.2. Replace [project-id] with your configuration..
 
-docker tag node-app:0.2 gcr.io/[project-id]/node-app:0.2
+**`docker tag node-app:0.2 gcr.io/[project-id]/node-app:0.2`**
 
-docker images
+`**docker images**`
 
 (Command Output)
 
@@ -322,7 +322,7 @@ node                            6           5a767079e3df      7 days ago
 hello-world                     latest      1815c82652c0      7 weeks ago
 Push this image to gcr. Remember to replace [project-id].
 
-docker push gcr.io/[project-id]/node-app:0.2
+`**docker push gcr.io/[project-id]/node-app:0.2**`
 
 Command output (yours may differ):
 
@@ -344,26 +344,26 @@ Check that the image exists in gcr by visiting the image registry in your web br
 
 Let's test this image. You could start a new VM, ssh into that VM, and install gcloud. For simplicity, we'll just remove all containers and images to simulate a fresh environment.
 
-Stop and remove all containers:
+### Stop and remove all containers:
 
-docker stop $(docker ps -q)
-docker rm $(docker ps -aq)
+**`docker stop $(docker ps -q)`**
+**`docker rm $(docker ps -aq)`**
 
-You have to remove the child images (of node:6) before you remove the node image. Replace [project-id].
+### You have to remove the child images (of node:6) before you remove the node image. Replace [project-id].
 
-docker rmi node-app:0.2 gcr.io/[project-id]/node-app node-app:0.1
-docker rmi node:6
-docker rmi $(docker images -aq) # remove remaining images
-docker images
+`**docker rmi node-app:0.2 gcr.io/[project-id]/node-app node-app:0.1**`
+`**docker rmi node:6**`
+`**docker rmi $(docker images -aq) # remove remaining images**`
+`**docker images**`
 
 (Command Output)
 
 REPOSITORY          TAG                 IMAGE ID            CREATED             SIZE
-At this point you should have a pseudo-fresh environment. Pull the image and run it. Remember to replace the [project-id].
+### At this point you should have a pseudo-fresh environment. Pull the image and run it. Remember to replace the [project-id].
 
-docker pull gcr.io/[project-id]/node-app:0.2
-docker run -p 4000:80 -d gcr.io/[project-id]/node-app:0.2
-curl http://localhost:4000
+`**docker pull gcr.io/[project-id]/node-app:0.2**`
+`**docker run -p 4000:80 -d gcr.io/[project-id]/node-app:0.2**`
+`**curl http://localhost:4000**`
 
 (Command Output)
 
