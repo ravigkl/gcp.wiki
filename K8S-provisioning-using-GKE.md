@@ -23,6 +23,7 @@ There are following images
 `$gcloud config set compute/zone us-central1-b`
 
 The below command takes a few minutes to create VMs which will be used later on
+
 `$gcloud container clusters create io`
 
 ## Get the sample code
@@ -35,3 +36,23 @@ Now you have code. so let's try the k8s
 ## Kubernetes Setup
 `$kubectl create deployment nginx --image=nginx:1.10.0`
 Note: The deployments keep pods up and running even when the nodes they run on fail. In k8s, all containers run in a pod. Use the `kubectl get pods` command to view the running nginx container 
+
+## Expose the container to outside access using kubectl expose
+`$kubectl expose deployment nginx --port 80 --type LoadBalancer
+
+After the above command execution, loadbalancer will be exposed on public ip and any services behind it would be accessed through loadbalancer
+
+`$kubectl get services`  will provide the external ip. It takes sometime. So keep on re-running the command.
+
+Once you have the external IP, you can test it by using curl
+`$curl http://<External IP>:80`
+
+## Kubernetes Components (Pods, Volumes, Services)
+
+**At the core of Kubernetes is the Pod.**
+
+Pods represent and hold a collection of one or more containers. Generally, if you have multiple containers with a hard dependency on each other, you package the containers inside a single pod.
+
+
+
+
