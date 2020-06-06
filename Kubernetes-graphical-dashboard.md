@@ -55,7 +55,14 @@ Your final URL should resemble the following:
 https://8081-dot-5177448-dot-devshell.appspot.com/api/v1/namespaces/kube-system/services/https:kubernetes-dashboard:/proxy/#!/overview?namespace=default
 
 You will then be taken a web preview:
-![k8s dashboard](https://github.com/ravigkl/gcp/blob/master/k8s-graphical-dashboard.png)
+
+![Setup  K8S Dashboard](https://github.com/ravigkl/gcp/blob/master/k8s-dashboard.png)
+
 Select the Token radio button and paste the token copied from previous step. Click Sign In.
 
 Enjoy the Kubernetes graphical dashboard and use it for deploying containerized applications, as well as for monitoring and managing your clusters!
+
+![k8s dashboard](https://github.com/ravigkl/gcp/blob/master/k8s-graphical-dashboard.png)
+You can access the dashboard from a development or local machine from the Web console. You would select Navigation menu > Kubernetes Engine, and then click the Connect button for the cluster you want to monitor.
+
+[Know more about dashboard](http://kubernetes.io/docs/user-guide/ui/)
