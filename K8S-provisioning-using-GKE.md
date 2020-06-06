@@ -190,4 +190,142 @@ What happens if you want to communicate with a set of Pods? When they get restar
 
 That's where Services come in. Services provide stable endpoints for Pods.
 
+![Services](https://github.com/ravigkl/gcp/blob/master/services.jpeg)
+
+Services use labels to determine what Pods they operate on. If Pods have the correct labels, they are automatically picked up and exposed by our services.
+
+The level of access a service provides to a set of pods depends on the Service's type. Currently there are three types:
+
+ClusterIP (internal) -- the default type means that this Service is only visible inside of the cluster,
+NodePort gives each node in the cluster an externally accessible IP and
+LoadBalancer adds a load balancer from the cloud provider which forwards traffic from the service to Nodes within it.
+Now you'll learn how to:
+
+Create a service
+
+Use label selectors to expose a limited set of Pods externally
+
+Creating a Service
+Before we can create our services -- let's first create a secure pod that can handle https traffic.
+
+If you've changed directories, make sure you return to the ~/orchestrate-with-kubernetes/kubernetes directory:
+
+cd ~/orchestrate-with-kubernetes/kubernetes
+
+Explore the monolith service configuration file:
+
+cat pods/secure-monolith.yaml
+
+Create the secure-monolith pods and their configuration data:
+
+kubectl create secret generic tls-certs --from-file tls/
+kubectl create configmap nginx-proxy-conf --from-file nginx/proxy.conf
+kubectl create -f pods/secure-monolith.yaml
+
+Now that you have a secure pod, it's time to expose the secure-monolith Pod externally.To do that, create a Kubernetes service.
+
+Explore the monolith service configuration file:
+
+cat services/monolith.yaml
+
+(Output):
+
+kind: Service
+apiVersion: v1
+metadata:
+  name: "monolith"
+spec:
+  selector:
+    app: "monolith"
+    secure: "enabled"
+  ports:
+    - protocol: "TCP"
+      port: 443
+      targetPort: 443
+      nodePort: 31000
+  type: NodePort
+Things to note:
+
+There's a selector which is used to automatically find and expose any pods with the labels "app=monolith" and "secure=enabled"
+Now you have to expose the nodeport here because this is how we'll forward external traffic from port 31000 to nginx (on port 443).
+Use the kubectl create command to create the monolith service from the monolith service configuration file:
+
+kubectl create -f services/monolith.yaml
+
+(Output):
+
+service "monolith" created
+Test Completed Task
+Click Check my progress below to check your lab progress. If you successfully created Monolith pods and service, you'll see an assessment score.
+
+Create Monolith pods and service
+You're using a port to expose the service. This means that it's possible to have port collisions if another app tries to bind to port 31000 on one of your servers.
+
+Normally, Kubernetes would handle this port assignment. In this lab you chose a port so that it's easier to configure health checks later on.
+
+Use the gcloud compute firewall-rules command to allow traffic to the monolith service on the exposed nodeport:
+
+gcloud compute firewall-rules create allow-monolith-nodeport \
+  --allow=tcp:31000
+
+Test Completed Task
+Click Check my progress below to check your lab progress. If you successfully created firewall rule to allow TCP traffic on 31000 port, you'll see an assessment score.
+
+Allow traffic to the monolith service on the exposed nodeport
+Now that everything is setup you should be able to hit the secure-monolith service from outside the cluster without using port forwarding.
+
+First, get an external IP address for one of the nodes.
+
+gcloud compute instances list
+
+Now try hitting the secure-monolith service using curl:
+
+curl -k https://<EXTERNAL_IP>:31000
+
+Uh oh! That timed out. What's going wrong?
+
+It's time for a quick knowledge check.Use the following commands to answer the questions below.
+
+kubectl get services monolith
+
+kubectl describe services monolith
+
+Questions:
+
+Why are you unable to get a response from the monolith service?
+How many endpoints does the monolith service have?
+What labels must a Pod have to be picked up by the monolith service?
+Hint: it has to do with labels. You'll fix the issue in the next section.
+
+Adding Labels to Pods
+Currently the monolith service does not have endpoints. One way to troubleshoot an issue like this is to use the kubectl get pods command with a label query.
+
+We can see that we have quite a few pods running with the monolith label.
+
+kubectl get pods -l "app=monolith"
+
+But what about "app=monolith" and "secure=enabled"?
+
+kubectl get pods -l "app=monolith,secure=enabled"
+
+Notice this label query does not print any results. It seems like we need to add the "secure=enabled" label to them.
+
+Use the kubectl label command to add the missing secure=enabled label to the secure-monolith Pod. Afterwards, you can check and see that your labels have been updated.
+
+kubectl label pods secure-monolith 'secure=enabled'
+kubectl get pods secure-monolith --show-labels
+
+Now that our pods are correctly labeled, let's view the list of endpoints on the monolith service:
+
+kubectl describe services monolith | grep Endpoints
+
+And you have one!
+
+Let's test this out by hitting one of our nodes again.
+
+gcloud compute instances list
+curl -k https://<EXTERNAL_IP>:31000
+
+Deploying Applications with Kubernetes
+The goal of this lab is to get you ready for scaling and managing containers in production. That's where Deployments come in. Deployments are a declarative way to ensure that the number of Pods running is equal to the desired number of Pods, specified by the user.
 
