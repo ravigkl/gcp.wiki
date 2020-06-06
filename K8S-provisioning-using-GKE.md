@@ -328,3 +328,81 @@ curl -k https://<EXTERNAL_IP>:31000
 
 ## Deploying Applications with Kubernetes
 The goal of this lab is to get you ready for scaling and managing containers in production. That's where Deployments come in. Deployments are a declarative way to ensure that the number of Pods running is equal to the desired number of Pods, specified by the user.
+![Deployments-1](https://github.com/ravigkl/gcp/blob/master/deployments-1.jpeg)
+The main benefit of Deployments is in abstracting away the low level details of managing Pods. Behind the scenes Deployments use Replica Sets to manage starting and stopping the Pods. If Pods need to be updated or scaled, the Deployment will handle that. Deployment also handles restarting Pods if they happen to go down for some reason.
+
+Let's look at a quick example:
+
+![Deployments-2](https://github.com/ravigkl/gcp/blob/master/deployments-2.jpeg)
+Pods are tied to the lifetime of the Node they are created on. In the example above, Node3 went down (taking a Pod with it). Instead of manually creating a new Pod and finding a Node for it, your Deployment created a new Pod and started it on Node2.
+
+That's pretty cool!
+
+It's time to combine everything you learned about Pods and Services to break up the monolith application into smaller Services using Deployments.
+
+Creating Deployments
+We're going to break the monolith app into three separate pieces:
+
+auth - Generates JWT tokens for authenticated users.
+hello - Greet authenticated users.
+frontend - Routes traffic to the auth and hello services.
+We are ready to create deployments, one for each service. Afterwards, we'll define internal services for the auth and hello deployments and an external service for the frontend deployment. Once finished you'll be able to interact with the microservices just like with Monolith only now each piece will be able to be scaled and deployed, independently!
+
+Get started by examining the auth deployment configuration file.
+
+cat deployments/auth.yaml
+
+(Output)
+
+apiVersion: extensions/v1beta1
+kind: Deployment
+metadata:
+  name: auth
+spec:
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: auth
+        track: stable
+    spec:
+      containers:
+        - name: auth
+          image: "kelseyhightower/auth:2.0.0"
+          ports:
+            - name: http
+              containerPort: 80
+            - name: health
+              containerPort: 81
+...
+The deployment is creating 1 replica, and we're using version 2.0.0 of the auth container.
+
+When you run the kubectl create command to create the auth deployment it will make one pod that conforms to the data in the Deployment manifest. This means you can scale the number of Pods by changing the number specified in the Replicas field.
+
+Anyway, go ahead and create your deployment object:
+
+kubectl create -f deployments/auth.yaml
+
+It's time to create a service for your auth deployment. Use the kubectl create command to create the auth service:
+
+kubectl create -f services/auth.yaml
+
+Now do the same thing to create and expose the hello deployment:
+
+kubectl create -f deployments/hello.yaml
+kubectl create -f services/hello.yaml
+
+And one more time to create and expose the frontend Deployment.
+
+kubectl create configmap nginx-frontend-conf --from-file=nginx/frontend.conf
+kubectl create -f deployments/frontend.yaml
+kubectl create -f services/frontend.yaml
+
+There is one more step to creating the frontend because you need to store some configuration data with the container.
+
+Interact with the frontend by grabbing it's External IP and then curling to it:
+
+kubectl get services frontend
+curl -k https://<EXTERNAL-IP>
+
+And you get a hello response back!
