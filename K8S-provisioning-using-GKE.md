@@ -326,6 +326,5 @@ Let's test this out by hitting one of our nodes again.
 gcloud compute instances list
 curl -k https://<EXTERNAL_IP>:31000
 
-Deploying Applications with Kubernetes
+## Deploying Applications with Kubernetes
 The goal of this lab is to get you ready for scaling and managing containers in production. That's where Deployments come in. Deployments are a declarative way to ensure that the number of Pods running is equal to the desired number of Pods, specified by the user.
-
