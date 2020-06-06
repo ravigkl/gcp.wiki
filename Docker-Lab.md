@@ -38,6 +38,7 @@ Let's build a Docker image that's based on a simple node application. Execute th
 mkdir test && cd test
 
 cat > Dockerfile <<EOF
+
 FROM node:6
 
 WORKDIR /app
