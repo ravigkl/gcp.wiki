@@ -19,3 +19,11 @@ After you create a sample application, you configure these services to automatic
 
 * Deploy a code change, triggering the pipeline, and watch it roll out to production.
 
+## Pipeline Architecture
+[Pipeline Architecture](https://github.com/ravigkl/gcp/blob/master/pipeline-architecture.png)
+
+With Kubernetes Engine and Spinnaker you can create a robust continuous delivery flow that helps to ensure your software is shipped as quickly as it is developed and validated. Although rapid iteration is your end goal, you must first ensure that each application revision passes through a gamut of automated validations before becoming a candidate for production rollout. When a given change has been vetted through automation, you can also validate the application manually and conduct further pre-release testing.
+
+After your team decides the application is ready for production, one of your team members can approve it for production deployment.
+
+
