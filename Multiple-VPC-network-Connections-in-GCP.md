@@ -3,12 +3,16 @@
 Create two custom mode networks (managementnet and privatenet) with firewall rules and VM instances as shown in this network diagram:
 
 
+# Objectives
+In this lab, you will learn how to perform the following tasks:
 
-Create custom mode VPC networks with firewall rules
+* Create custom mode VPC networks with firewall rules
+* Create VM instances using Compute Engine
+* Explore the connectivity for VM instances across VPC networks
+* Create a VM instance with multiple network interfaces
+
+# Create custom mode VPC networks with firewall rules
 Create two custom networks managementnet and privatenet, along with firewall rules to allow SSH, ICMP, and RDP ingress traffic.
-
-Create the managementnet network
-Create the managementnet network using the Cloud Console.
 
 In the Cloud Console, navigate to Navigation menu (mainmenu.png) > VPC network > VPC networks.
 
@@ -32,16 +36,13 @@ Click Done.
 
 Click command line.
 
-These commands illustrate that networks and subnets can be created using the Cloud Shell command line. You will create the privatenet network using these commands with similar parameters.
+## Create from command line
+`gcloud compute networks create managementnet --project=qwiklabs-gcp-01-6e1efaf002eb --subnet-mode=custom --bgp-routing-mode=regional`
 
-Click Close.
+`gcloud compute networks subnets create managementsubnet-us --project=qwiklabs-gcp-01-6e1efaf002eb --range=10.130.0.0/20 --network=managementsubnet --region=us-central1`
 
-Click Create.
 
-Create the privatenet network
-Create the privatenet network using the Cloud Shell command line.
-
-Run the following command to create the privatenet network:
+# # Create network from command line
 
 gcloud compute networks create privatenet --subnet-mode=custom
 
@@ -53,10 +54,8 @@ Run the following command to create the privatesubnet-eu subnet:
 
 gcloud compute networks subnets create privatesubnet-eu --network=privatenet --region=europe-west1 --range=172.20.0.0/20
 
-Test Completed Task
-Click Check my progress to verify your performed task. If you have successfully created a privatenet network, you will see an assessment score.
 
-Create the privatenet network
+## ## List the networks
 Run the following command to list the available VPC networks:
 
 gcloud compute networks list
@@ -70,7 +69,8 @@ mynetwork      AUTO         REGIONAL
 privatenet     CUSTOM       REGIONAL
 
 default and mynetwork are auto mode networks, whereas, managementnet and privatenet are custom mode networks. Auto mode networks create subnets in each region automatically, while custom mode networks start with no subnets, giving you full control over subnet creation
-Run the following command to list the available VPC subnets (sorted by VPC network):
+
+## Run the following command to list the available VPC subnets (sorted by VPC network):
 
 gcloud compute networks subnets list --sort-by=NETWORK
 
@@ -93,7 +93,7 @@ default             asia-south1              default        10.160.0.0/20
 default             us-east1                 default        10.142.0.0/20
 default             us-central1              default        10.128.0.0/20
 default             northamerica-northeast1  default        10.162.0.0/20
-managementsubnet-us us-central1              managementnet  10.130.0.0/20
+**managementsubnet-us us-central1              managementnet  10.130.0.0/20**
 mynetwork           asia-northeast1          mynetwork      10.146.0.0/20
 mynetwork           us-west1                 mynetwork      10.138.0.0/20
 mynetwork           southamerica-east1       mynetwork      10.158.0.0/20
@@ -110,15 +110,15 @@ mynetwork           asia-south1              mynetwork      10.160.0.0/20
 mynetwork           us-east1                 mynetwork      10.142.0.0/20
 mynetwork           us-central1              mynetwork      10.128.0.0/20
 mynetwork           northamerica-northeast1  mynetwork      10.162.0.0/20
-privatesubnet-eu    europe-west1             privatenet     172.20.0.0/20
-privatesubnet-us    us-central1              privatenet     172.16.0.0/24
+**privatesubnet-eu    europe-west1             privatenet     172.20.0.0/20**
+**privatesubnet-us    us-central1              privatenet     172.16.0.0/24**
 
 As expected, the default and mynetwork networks have subnets in each region as they are auto mode networks. The managementnet and privatenet networks only have the subnets that you created as they are custom mode networks.
 In the Cloud Console, navigate to Navigation menu > VPC network > VPC networks.
 
 You see that the same networks and subnets are listed in the Cloud Console.
 
-Create the firewall rules for managementnet
+## Create the firewall rules for managementnet
 Create firewall rules to allow SSH, ICMP, and RDP ingress traffic to VM instances on the managementnet network.
 
 In the Cloud Console, navigate to Navigation menu (mainmenu.png) > VPC network > Firewall.
@@ -137,9 +137,43 @@ Protocols and ports	Specified protocols and ports, and then check tcp, type: 22,
 Make sure to include the /0 in the Source IP ranges to specify all networks.
 Click command line.
 
+
+`gcloud compute --project=qwiklabs-gcp-01-6e1efaf002eb firewall-rules create managementnet-allow-icmp-ssh-rdp --direction=INGRESS --priority=1000 --network=managementsubnet --action=ALLOW --rules=tcp:22,tcp:3389,icmp --source-ranges=0.0.0.0/0 --target-tags=all-instances`
+
 These commands illustrate that firewall rules can also be created using the Cloud Shell command line. You will create the privatenet's firewall rules using these commands with similar parameters.
 
 Click Close.
+
+Equivalent from REST Client
+POST https://www.googleapis.com/compute/v1/projects/qwiklabs-gcp-01-6e1efaf002eb/global/firewalls
+{
+  "kind": "compute#firewall",
+  "name": "managementnet-allow-icmp-ssh-rdp",
+  "selfLink": "projects/qwiklabs-gcp-01-6e1efaf002eb/global/firewalls/managementnet-allow-icmp-ssh-rdp",
+  "network": "projects/qwiklabs-gcp-01-6e1efaf002eb/global/networks/managementsubnet",
+  "direction": "INGRESS",
+  "priority": 1000,
+  "targetTags": [
+    "all-instances"
+  ],
+  "allowed": [
+    {
+      "IPProtocol": "tcp",
+      "ports": [
+        "22",
+        "3389"
+      ]
+    },
+    {
+      "IPProtocol": "icmp"
+    }
+  ],
+  "sourceRanges": [
+    "0.0.0.0/0"
+  ]
+}
+
+
 
 Click Create.
 
@@ -159,10 +193,9 @@ The output should look like this (do not copy; this is example output):
 NAME                           NETWORK     DIRECTION  PRIORITY  ALLOW                 DENY
 privatenet-allow-icmp-ssh-rdp  privatenet  INGRESS    1000      icmp,tcp:22,tcp:3389
 
-Test Completed Task
-Click Check my progress to verify your performed task. If you have successfully created firewall rules for privatenet network, you will see an assessment score.
 
-Create the firewall rules for privatenet
+
+## Create the firewall rules for privatenet
 Run the following command to list all the firewall rules (sorted by VPC network):
 
 gcloud compute firewall-rules list --sort-by=NETWORK
@@ -223,6 +256,10 @@ Subnetwork	managementsubnet-us
 Click Done.
 
 Click command line.
+
+`gcloud beta compute --project=qwiklabs-gcp-01-6e1efaf002eb instances create managementnet-us-vm --zone=us-central1-c --machine-type=f1-micro --subnet=managementsubnet-us --network-tier=PREMIUM --maintenance-policy=MIGRATE --service-account=625793102772-compute@developer.gserviceaccount.com --scopes=https://www.googleapis.com/auth/devstorage.read_only,https://www.googleapis.com/auth/logging.write,https://www.googleapis.com/auth/monitoring.write,https://www.googleapis.com/auth/servicecontrol,https://www.googleapis.com/auth/service.management.readonly,https://www.googleapis.com/auth/trace.append --image=debian-10-buster-v20200618 --image-project=debian-cloud --boot-disk-size=10GB --boot-disk-type=pd-standard --boot-disk-device-name=managementnet-us-vm --no-shielded-secure-boot --shielded-vtpm --shielded-integrity-monitoring --reservation-affinity=any
+'
+
 
 This illustrate that VM instances can also be created using the Cloud Shell command line. You will create the privatenet-us-vm instance using these commands with similar parameters.
 
